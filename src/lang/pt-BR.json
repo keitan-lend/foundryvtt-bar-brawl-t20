@@ -1,6 +1,16 @@
 {
     "barbrawl": {
         "translatedBy": "Kharmans",
+        "barTheme": {"name": "Tema das barras", "hint": "Original mantém o visual atual. Roll20 coloca as barras acima do token, em pílula. Personalizado usa as opções abaixo.", "classic": "Original", "roll20": "Estilo Roll20", "custom": "Personalizado"},
+        "themeAbove": {"name": "Tema: todas acima do token", "hint": "Empilha todas as barras acima do token; a primeira da lista fica no topo. Vale só no tema Personalizado."},
+        "themeShape": {"name": "Tema: formato", "hint": "Vale só no tema Personalizado.", "pill": "Pílula", "rounded": "Cantos arredondados", "square": "Reto"},
+        "themeBackground": {"name": "Tema: fundo", "hint": "Vale só no tema Personalizado.", "none": "Transparente", "dark": "Escuro", "light": "Claro"},
+        "themeBorder": {"name": "Tema: borda", "hint": "Vale só no tema Personalizado.", "none": "Sem borda", "thin": "Fina", "thick": "Grossa"},
+        "themeFill": {"name": "Tema: preenchimento", "hint": "Vale só no tema Personalizado.", "solid": "Sólido", "gloss": "Com brilho"},
+        "themePalette": {"name": "Tema: cores", "hint": "Vale só no tema Personalizado.", "roll20": "Roll20 (vermelho, azul, cinza pela ordem)", "bar": "Cores configuradas em cada barra"},
+        "themeGap": {"name": "Tema: espaço entre barras", "hint": "Em pixels. Vale só no tema Personalizado."},
+        "themeTextSize": {"name": "Tema: tamanho do texto", "hint": "Em %. Vale só no tema Personalizado."},
+        "themeOverflow": {"name": "Tema: marcador \"+\"", "hint": "Mostra \"+\" quando o valor passa do máximo. Vale só no tema Personalizado."},
         "barStyle": {
             "name": "Estilo da Barra",
             "hint": "Altera como as barras são exibidas.",

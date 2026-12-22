@@ -2,6 +2,136 @@
  * Registers the settings used by this module.
  */
 export const registerSettings = function () {
+    game.settings.register("barbrawl", "barTheme", {
+        name: "barbrawl.barTheme.name",
+        hint: "barbrawl.barTheme.hint",
+        scope: "world",
+        config: true,
+        type: String,
+        choices: {
+            "classic": "barbrawl.barTheme.classic",
+            "roll20": "barbrawl.barTheme.roll20",
+            "custom": "barbrawl.barTheme.custom"
+        },
+        default: "classic",
+        onChange: refreshBars
+    });
+
+    game.settings.register("barbrawl", "themeAbove", {
+        name: "barbrawl.themeAbove.name",
+        hint: "barbrawl.themeAbove.hint",
+        scope: "world",
+        config: true,
+        type: Boolean,
+        default: true,
+        onChange: refreshBars
+    });
+
+    game.settings.register("barbrawl", "themeShape", {
+        name: "barbrawl.themeShape.name",
+        hint: "barbrawl.themeShape.hint",
+        scope: "world",
+        config: true,
+        type: String,
+        choices: {
+            "pill": "barbrawl.themeShape.pill",
+            "rounded": "barbrawl.themeShape.rounded",
+            "square": "barbrawl.themeShape.square"
+        },
+        default: "pill",
+        onChange: refreshBars
+    });
+
+    game.settings.register("barbrawl", "themeBackground", {
+        name: "barbrawl.themeBackground.name",
+        hint: "barbrawl.themeBackground.hint",
+        scope: "world",
+        config: true,
+        type: String,
+        choices: {
+            "none": "barbrawl.themeBackground.none",
+            "dark": "barbrawl.themeBackground.dark",
+            "light": "barbrawl.themeBackground.light"
+        },
+        default: "none",
+        onChange: refreshBars
+    });
+
+    game.settings.register("barbrawl", "themeBorder", {
+        name: "barbrawl.themeBorder.name",
+        hint: "barbrawl.themeBorder.hint",
+        scope: "world",
+        config: true,
+        type: String,
+        choices: {
+            "none": "barbrawl.themeBorder.none",
+            "thin": "barbrawl.themeBorder.thin",
+            "thick": "barbrawl.themeBorder.thick"
+        },
+        default: "none",
+        onChange: refreshBars
+    });
+
+    game.settings.register("barbrawl", "themeFill", {
+        name: "barbrawl.themeFill.name",
+        hint: "barbrawl.themeFill.hint",
+        scope: "world",
+        config: true,
+        type: String,
+        choices: {
+            "solid": "barbrawl.themeFill.solid",
+            "gloss": "barbrawl.themeFill.gloss"
+        },
+        default: "solid",
+        onChange: refreshBars
+    });
+
+    game.settings.register("barbrawl", "themePalette", {
+        name: "barbrawl.themePalette.name",
+        hint: "barbrawl.themePalette.hint",
+        scope: "world",
+        config: true,
+        type: String,
+        choices: {
+            "roll20": "barbrawl.themePalette.roll20",
+            "bar": "barbrawl.themePalette.bar"
+        },
+        default: "roll20",
+        onChange: refreshBars
+    });
+
+    game.settings.register("barbrawl", "themeGap", {
+        name: "barbrawl.themeGap.name",
+        hint: "barbrawl.themeGap.hint",
+        scope: "world",
+        config: true,
+        type: Number,
+        range: { min: 0, max: 8, step: 1 },
+        default: 1,
+        onChange: refreshBars
+    });
+
+    game.settings.register("barbrawl", "themeTextSize", {
+        name: "barbrawl.themeTextSize.name",
+        hint: "barbrawl.themeTextSize.hint",
+        scope: "world",
+        config: true,
+        type: Number,
+        range: { min: 60, max: 130, step: 5 },
+        default: 100,
+        onChange: refreshBars
+    });
+
+    game.settings.register("barbrawl", "themeOverflow", {
+        name: "barbrawl.themeOverflow.name",
+        hint: "barbrawl.themeOverflow.hint",
+        scope: "world",
+        config: true,
+        type: Boolean,
+        default: true,
+        onChange: refreshBars
+    });
+
     game.settings.register("barbrawl", "barStyle", {
         name: game.i18n.localize("barbrawl.barStyle.name"),
         hint: game.i18n.localize("barbrawl.barStyle.hint"),

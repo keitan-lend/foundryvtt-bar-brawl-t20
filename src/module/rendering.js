@@ -1,4 +1,8 @@
-import { getActualBarValue, getBar, getVisibleBars, isBarVisible } from "./api.js";
+import { getActualBarValue, getBar, getBars, getVisibleBars, isBarVisible } from "./api.js";
+import {
+    arrangeBars, drawOverflowBadge, drawThemedBackground, drawThemedFill,
+    getTheme, paletteColor, styleThemedFont, themedHeight
+} from "./theme.js";
 
 /**
  * Optional object containing THREE.js classes when Levels3D is active.
@@ -130,7 +134,7 @@ function drawBrawlBars() {
 
         try {
             const bars = [];
-            for (let barData of visibleBars) {
+            for (let barData of arrangeBars(visibleBars, getTheme())) {
                 const bar = await createResourceBar(this, barData, reservedSpace);
                 if (bar) bars.push(bar);
             }
@@ -189,7 +193,7 @@ async function createResourceBar(token, data, reservedSpace) {
     bar.contentWidth = calculateWidth(data, token, reservedSpace);
     const renderedHeight = drawResourceBar(token, bar, data, await loadBarTextures(data));
     const position = calculatePosition(data, renderedHeight, token, reservedSpace);
-    if (!data.shareHeight) reservedSpace[data.position] += renderedHeight;
+    if (!data.shareHeight) reservedSpace[data.position] += renderedHeight + (getTheme()?.gap ?? 0);
     bar.position.set(position[0], position[1]);
 
     // Improve performance by preventing unnecessary redraws.
@@ -272,7 +276,9 @@ function drawResourceBar(token, bar, data, textures) {
 
     // Update visibility.
     bar.visible = isBarVisible(token, data);
-    bar.alpha = (data.opacity ?? 80) * 0.01;
+    // Themes are fully opaque unless the bar has a non-default opacity.
+    const opacity = data.opacity ?? 80;
+    bar.alpha = getTheme() && opacity === 80 ? 1 : opacity * 0.01;
 
     // Defer rendering to HP Bar module for compatibility.
     if (data.attribute === "attributes.hp" && game.modules.get("arbron-hp-bar")?.active) {
@@ -290,11 +296,16 @@ function drawResourceBar(token, bar, data, textures) {
 
     if (!data.hideBg) drawBarBackground(bar, data, textures[0]);
 
+    // Position of the bar in the configuration, used by the fixed palette.
+    const theme = getTheme();
+    if (theme) bar.paletteIndex = getBars(token.document).findIndex(b => b.id === data.id);
+
     const barValue = data.invert ? labelValue.max - labelValue.value : labelValue.value;
     const barPercentage = Math.clamp(barValue, 0, labelValue.max) / labelValue.max;
 
     drawBarForeground(bar, data, textures[1], barPercentage, labelValue.approximated ? barValue : 1);
     drawBarLabel(bar, token, data, labelValue.value, labelValue.max);
+    if (theme?.overflow && labelValue.value > labelValue.max) drawOverflowBadge(bar);
 
     // Rotate left & right bars.
     if (data.position.startsWith("left")) bar.angle = -90;
@@ -334,6 +345,8 @@ function drawValueSquare(bar, token, data, textures, value) {
     const font = CONFIG.canvasTextStyle.clone();
     font.fontSize = bar.contentHeight;
     const padding = Math.max(4, bar.contentHeight * 0.25);
+    const theme = getTheme();
+    if (theme) styleThemedFont(font, theme, bar.contentHeight);
     const textWidth = PIXI.TextMetrics.measureText(text, font).width;
     bar.contentWidth = Math.min(availableSpace, Math.max(bar.contentHeight, textWidth + padding));
 
@@ -375,6 +388,8 @@ function getBarHeight(token, width, textures = [null, null]) {
     if (textures[0]) return textures[0].height * width / textures[0].width;
     else if (textures[1]) return textures[1].height * width / textures[1].width;
 
+    if (getTheme()) return themedHeight(token);
+
     let height = Math.max((canvas.dimensions.size / 12), 8);
     if (token.document.height >= 2) height *= 1.6; // Enlarge the bar for large tokens.
     height += barPresets[game.settings.get("barbrawl", "barStyle")].heightOffset ?? 0;
@@ -401,6 +416,13 @@ function drawBarBackground(bar, data, texture) {
     } else if (!data.fgImage) { // Don't draw background behind foreground image.
         // Draw background color.
         const gfx = bar.getChildByName("gfx");
+        const theme = getTheme();
+        if (theme) {
+            // Value squares have no fill, so they always need a track to be readable.
+            const trackTheme = data.isValue && theme.background === "none" ? { ...theme, background: "dark" } : theme;
+            drawThemedBackground(gfx, trackTheme, bar.contentWidth, bar.contentHeight);
+            return;
+        }
         const preset = barPresets[game.settings.get("barbrawl", "barStyle")];
         gfx.beginFill(0x000000, 0.7);
         if (preset.borderWidth) gfx.lineStyle(preset.borderWidth, 0x000000, 1);
@@ -440,6 +462,12 @@ function drawBarForeground(bar, data, texture, percentage, segments) {
         const gfx = bar.getChildByName("gfx");
         const preset = barPresets[game.settings.get("barbrawl", "barStyle")];
         const color = interpolateColor(data.mincolor, data.maxcolor, percentage);
+        const theme = getTheme();
+        if (theme) {
+            drawThemedFill(gfx, theme, paletteColor(theme, bar.paletteIndex) ?? color,
+                percentage * bar.contentWidth, bar.contentHeight, segments);
+            return;
+        }
 
         gfx.beginFill(color, 1);
         if (preset.borderWidth) gfx.lineStyle(preset.borderWidth, 0x000000, 1);
@@ -471,13 +499,17 @@ function drawBarForeground(bar, data, texture, percentage, segments) {
  */
 function drawBarLabel(bar, token, data, value, max) {
     let textStyle = data.style;
-    if (!textStyle || textStyle === "user") textStyle = game.settings.get("barbrawl", "textStyle");
+    const theme = getTheme();
+    if (!textStyle || textStyle === "user") {
+        textStyle = game.settings.get("barbrawl", "textStyle");
+        if (theme && textStyle === "none") textStyle = "fraction"; // Themes show numbers by default.
+    }
     switch (textStyle) {
         case "none":
             if (data.label) createBarLabel(bar, token, data, data.label);
             break;
         case "fraction":
-            createBarLabel(bar, token, data, `${data.label ? data.label + "  " : ""}${value} / ${max}`);
+            createBarLabel(bar, token, data, `${data.label ? data.label + "  " : ""}${value}${theme ? "/" : " / "}${max}`);
             break;
         case "percent":
             // Label does not match bar percentage because of possible inversion.
@@ -507,6 +539,9 @@ function createBarLabel(bar, token, data, text) {
 
     font.dropShadowBlur = preset.blurWidth;
     font.strokeThickness = preset.strokeWidth;
+
+    const theme = getTheme();
+    if (theme) styleThemedFont(font, theme, bar.contentHeight);
 
     const barText = new PIXI.Text(text, font);
     barText.name = bar.name + "-text";

@@ -13,7 +13,7 @@
             "url": "https://github.com/keitan-lend"
         }
     ],
-    "version": "1.9.4-t20.2",
+    "version": "1.9.4-t20.3",
     "compatibility": {"minimum": "14.360", "verified": "14.368"},
     "esmodules": ["barbrawl.js"],
     "styles": ["styles/attributeHud.css"],

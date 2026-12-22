@@ -1,6 +1,16 @@
 {
     "barbrawl": {
         "translatedBy": "DJ Addi",
+        "barTheme": {"name": "Bar theme", "hint": "Original keeps the current look. Roll20 draws pill bars above the token. Custom uses the options below.", "classic": "Original", "roll20": "Roll20 style", "custom": "Custom"},
+        "themeAbove": {"name": "Theme: all above token", "hint": "Stacks all bars above the token; the first one ends up on top. Only used by the Custom theme."},
+        "themeShape": {"name": "Theme: shape", "hint": "Only used by the Custom theme.", "pill": "Pill", "rounded": "Rounded", "square": "Square"},
+        "themeBackground": {"name": "Theme: background", "hint": "Only used by the Custom theme.", "none": "Transparent", "dark": "Dark", "light": "Light"},
+        "themeBorder": {"name": "Theme: border", "hint": "Only used by the Custom theme.", "none": "None", "thin": "Thin", "thick": "Thick"},
+        "themeFill": {"name": "Theme: fill", "hint": "Only used by the Custom theme.", "solid": "Solid", "gloss": "Glossy"},
+        "themePalette": {"name": "Theme: colors", "hint": "Only used by the Custom theme.", "roll20": "Roll20 (red, blue, gray by order)", "bar": "Colors configured per bar"},
+        "themeGap": {"name": "Theme: spacing", "hint": "In pixels. Only used by the Custom theme."},
+        "themeTextSize": {"name": "Theme: text size", "hint": "In %. Only used by the Custom theme."},
+        "themeOverflow": {"name": "Theme: \"+\" marker", "hint": "Shows \"+\" when the value exceeds the maximum. Only used by the Custom theme."},
         "barStyle": {
             "name": "Bar style",
             "hint": "Changes how bars are displayed.",
