@@ -1,3 +1,5 @@
+1.9.4-t20.4 (fork T20)
+- Ajuste do Readme e versão verificada
 1.9.4-t20.2 (fork T20)
 - Corrigido: o quadrado de valor único ficava alinhado à esquerda em vez de centralizado na área reservada.
 - Corrigido: a etiqueta personalizada podia estourar para fora do quadrado de valor; a caixa agora cresce o suficiente para caber o texto.
